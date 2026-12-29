@@ -107,9 +107,11 @@ export const ParallaxImage: React.FC<ParallaxImageProps> = ({
 };
 
 /**
- * Scroll-scrubbed flight altitude / progress compass indicator on the right edge.
+ * Custom interactive scrollbar & flight altitude compass indicator on the right edge.
+ * Replaces the hidden native browser scrollbar with click-to-jump navigation.
  */
 export const ScrollCompassBar: React.FC = () => {
+  const trackRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 180,
@@ -119,31 +121,47 @@ export const ScrollCompassBar: React.FC = () => {
   const rotate = useTransform(smoothProgress, [0, 1], [0, 360]);
   const scaleY = smoothProgress;
 
+  const handleTrackClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const rect = track.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    window.scrollTo({ top: ratio * maxScroll, behavior: 'smooth' });
+  };
+
   return (
     <div
-      className="fixed right-4 top-1/2 -translate-y-1/2 z-40 hidden xl:flex flex-col items-center gap-3 pointer-events-none select-none"
-      aria-hidden="true"
+      className="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-40 hidden sm:flex flex-col items-center gap-3 select-none"
+      aria-label="Page scroll progress"
     >
       <motion.svg
         style={{ rotate }}
-        width="20"
-        height="20"
+        width="18"
+        height="18"
         viewBox="0 0 24 24"
         fill="none"
-        className="text-[#b8925a]"
+        className="text-[#b8925a] pointer-events-none"
       >
-        <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1" strokeOpacity="0.45" />
-        <path d="M12 2.5L14 12L12 21.5L10 12L12 2.5Z" fill="currentColor" fillOpacity="0.85" />
+        <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.2" strokeOpacity="0.5" />
+        <path d="M12 2.5L14 12L12 21.5L10 12L12 2.5Z" fill="currentColor" fillOpacity="0.9" />
       </motion.svg>
 
-      <div className="relative h-28 w-[1.5px] bg-[#11100e]/10 overflow-hidden rounded-full">
-        <motion.div
-          style={{ scaleY, transformOrigin: 'top' }}
-          className="absolute inset-0 bg-[#b8925a]"
-        />
+      <div
+        ref={trackRef}
+        onClick={handleTrackClick}
+        data-cursor-label="SCROLL"
+        className="relative h-36 w-3 flex justify-center cursor-pointer group"
+      >
+        <div className="relative h-full w-[2.5px] bg-[#b8925a]/25 overflow-hidden rounded-full group-hover:w-[4px] transition-all duration-200">
+          <motion.div
+            style={{ scaleY, transformOrigin: 'top' }}
+            className="absolute inset-0 bg-[#b8925a] rounded-full"
+          />
+        </div>
       </div>
 
-      <span className="font-mono-meta text-[9px] tracking-[0.2em] text-[#655f56] [writing-mode:vertical-rl]">
+      <span className="font-mono-meta text-[9px] tracking-[0.2em] text-[#b8925a] [writing-mode:vertical-rl] pointer-events-none">
         ROCHE
       </span>
     </div>

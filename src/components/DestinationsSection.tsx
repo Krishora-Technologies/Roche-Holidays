@@ -1,6 +1,6 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, useScroll, useTransform, type MotionValue } from 'motion/react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Plus } from 'lucide-react';
 import { DESTINATIONS, type DestinationRegion } from '../data/rocheData';
 
 interface DestinationsSectionProps {
@@ -229,11 +229,14 @@ const FullscreenChapter: React.FC<FullscreenChapterProps> = ({
 export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
   onSelectDestination,
 }) => {
+  const [showAll, setShowAll] = useState(false);
   const containerRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start start', 'end end'],
   });
+
+  const visibleDestinations = showAll ? DESTINATIONS : DESTINATIONS.slice(0, 3);
 
   const handleChoose = (dest: DestinationRegion) => {
     onSelectDestination(dest.region);
@@ -246,7 +249,7 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
     if (!el) return;
     const top = el.offsetTop;
     const scrollable = el.offsetHeight - window.innerHeight;
-    const targetY = top + (index / DESTINATIONS.length + 0.06) * scrollable;
+    const targetY = top + (index / visibleDestinations.length + 0.06) * scrollable;
     window.scrollTo({ top: targetY, behavior: 'smooth' });
   };
 
@@ -255,7 +258,7 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
       id="destinations"
       ref={containerRef}
       className="relative bg-[#11100e] text-[#faf7f2]"
-      style={{ height: `${DESTINATIONS.length * 105}vh` }}
+      style={{ height: `${visibleDestinations.length * 105}vh` }}
     >
       {/* Sticky Full-Screen Viewport */}
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
@@ -270,29 +273,41 @@ export const DestinationsSection: React.FC<DestinationsSectionProps> = ({
             </h2>
           </div>
 
-          {/* Interactive Chapter Quick-Jump Pills */}
-          <div className="hidden md:flex items-center gap-1.5 pointer-events-auto bg-[#11100e]/55 backdrop-blur-md p-1.5 rounded-full border border-white/10">
-            {DESTINATIONS.map((d, idx) => (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => jumpToChapter(idx)}
-                data-cursor-label="JUMP"
-                className="press-tactile px-3 py-1 rounded-full font-mono-meta text-[10px] uppercase tracking-[0.14em] text-[#f2ece1]/80 hover:text-[#11100e] hover:bg-[#faf7f2] transition-colors"
-              >
-                {d.number}
-              </button>
-            ))}
+          {/* Interactive Chapter Quick-Jump Pills + Explore More */}
+          <div className="flex items-center gap-2.5 pointer-events-auto">
+            <div className="hidden md:flex items-center gap-1.5 bg-[#11100e]/55 backdrop-blur-md p-1.5 rounded-full border border-white/10">
+              {visibleDestinations.map((d, idx) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => jumpToChapter(idx)}
+                  data-cursor-label="JUMP"
+                  className="press-tactile px-3 py-1 rounded-full font-mono-meta text-[10px] uppercase tracking-[0.14em] text-[#f2ece1]/80 hover:text-[#11100e] hover:bg-[#faf7f2] transition-colors"
+                >
+                  {d.number}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowAll((v) => !v)}
+              data-cursor-label={showAll ? 'LESS' : 'MORE'}
+              className="press-tactile inline-flex items-center gap-1.5 rounded-full bg-[#b8925a] text-[#11100e] px-4 py-2 font-mono-meta text-[10px] font-semibold uppercase tracking-[0.14em] hover:bg-[#e7d4b5] transition-colors shadow-lg"
+            >
+              <Plus className={`w-3.5 h-3.5 transition-transform duration-300 ${showAll ? 'rotate-45' : ''}`} />
+              <span>{showAll ? 'Show 3 Regions' : `Explore More (${DESTINATIONS.length - 3})`}</span>
+            </button>
           </div>
         </div>
 
-        {/* All 7 Full-Screen Scroll-Driven Chapters */}
-        {DESTINATIONS.map((dest, index) => (
+        {/* Full-Screen Scroll-Driven Chapters */}
+        {visibleDestinations.map((dest, index) => (
           <FullscreenChapter
             key={dest.id}
             dest={dest}
             index={index}
-            total={DESTINATIONS.length}
+            total={visibleDestinations.length}
             progress={scrollYProgress}
             onChoose={handleChoose}
           />
