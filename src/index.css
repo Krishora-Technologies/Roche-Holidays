@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --rh-ivory: #faf7f2;
+  --rh-linen: #f2ece1;
+  --rh-ink: #11100e;
+  --rh-muted: #655f56;
+  --rh-gold: #b8925a;
+  --rh-azure: #1b365d;
+  --rh-harbor: #0b132b;
+}
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--rh-ivory);
+    color: var(--rh-ink);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-display-serif {
+  font-family: 'Instrument Serif', Georgia, serif;
+}
+
+.font-mono-meta {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Custom Paper Plane Cursor — only on fine pointer devices */
+@media (hover: hover) and (pointer: fine) {
+  body.plane-cursor-active,
+  body.plane-cursor-active a,
+  body.plane-cursor-active button,
+  body.plane-cursor-active [role="button"],
+  body.plane-cursor-active input,
+  body.plane-cursor-active textarea,
+  body.plane-cursor-active select {
+    cursor: none !important;
+  }
+}
+
+/* Subtle paper grain overlay */
+.grain-overlay {
+  background-image: radial-gradient(rgba(17, 16, 14, 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Hairline editorial divider */
+.hairline-rule {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(17, 16, 14, 0.14), rgba(17, 16, 14, 0.04));
+}
+
+/* Tactile button press feedback (Emil Kowalski design-eng) */
+.press-tactile {
+  transition: transform 160ms var(--ease-out), background-color 220ms var(--ease-out), border-color 220ms var(--ease-out), color 220ms var(--ease-out);
+}
+.press-tactile:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift {
+    transition: transform 280ms var(--ease-out);
+  }
+  .hover-lift:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
